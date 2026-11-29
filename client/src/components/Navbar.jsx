@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Search, LogOut, Plus } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import NotificationBell from "./NotificationBell";
 
 const linkCls = ({ isActive }) =>
   `px-3 py-2 text-sm font-medium transition ${isActive ? "text-indigo-600" : "text-slate-600 hover:text-indigo-600"}`;
@@ -37,6 +38,7 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           {user ? (
             <>
+                <NotificationBell />
               <Link
                 to="/report/lost"
                 className="flex items-center gap-1 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"

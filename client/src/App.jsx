@@ -9,6 +9,7 @@ import Items from "./pages/Items";
 import ItemDetail from "./pages/ItemDetail";
 import ReportItem from "./pages/ReportItem";
 import MyItems from "./pages/MyItems";
+import Toast from "./components/Toast";
 
 function NotFound() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
+         <Toast />
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />

@@ -1,6 +1,7 @@
 import Item from "../models/Item.js";
 import Notification from "../models/Notification.js";
 import { scoreMatch, MATCH_THRESHOLD } from "./matcher.js";
+import { emitToUser } from "../socket.js";
 
 export const findMatches = async (item, limit = 5) => {
   const opposite = item.type === "lost" ? "found" : "lost";
@@ -11,6 +12,7 @@ export const findMatches = async (item, limit = 5) => {
     community: item.community,
     status: { $in: ["open", "matched"] },
     _id: { $ne: item._id },
+    reportedBy: { $ne: item.reportedBy },
   }).populate("reportedBy", "name");
 
   return candidates
@@ -47,5 +49,7 @@ export const notifyMatches = async (newItem) => {
     });
   }
 
-  return Notification.insertMany(notes);
+  const saved = await Notification.insertMany(notes);
+  saved.forEach((n) => emitToUser(n.user, "notification", n));
+  return saved;
 };
