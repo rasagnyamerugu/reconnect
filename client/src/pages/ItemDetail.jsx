@@ -1,10 +1,18 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, Calendar, Package, Trash2, User, ShieldCheck } from "lucide-react";
+import { ArrowLeft, MapPin, Calendar, Package, Trash2, User } from "lucide-react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
 import { fmtDate } from "../constants";
 import MatchList from "../components/MatchList";
+import ClaimPanel from "../components/ClaimPanel";
+
+const statusStyle = {
+  open: "bg-slate-100 text-slate-600",
+  matched: "bg-amber-100 text-amber-700",
+  claimed: "bg-sky-100 text-sky-700",
+  returned: "bg-emerald-100 text-emerald-700",
+};
 
 export default function ItemDetail() {
   const { id } = useParams();
@@ -14,14 +22,20 @@ export default function ItemDetail() {
   const [error, setError] = useState("");
   const [active, setActive] = useState(0);
 
+  const load = useCallback(
+    () =>
+      api
+        .get(`/items/${id}`)
+        .then((res) => setItem(res.data))
+        .catch((err) => setError(err.response?.data?.message || "Could not load this item")),
+    [id]
+  );
+
   useEffect(() => {
     setItem(null);
     setActive(0);
-    api
-      .get(`/items/${id}`)
-      .then((res) => setItem(res.data))
-      .catch((err) => setError(err.response?.data?.message || "Could not load this item"));
-  }, [id]);
+    load();
+  }, [load]);
 
   const remove = async () => {
     if (!window.confirm("Delete this report?")) return;
@@ -74,7 +88,7 @@ export default function ItemDetail() {
             <span className={`rounded-full px-3 py-1 text-xs font-semibold text-white ${isLost ? "bg-rose-500" : "bg-emerald-500"}`}>
               {isLost ? "Lost" : "Found"}
             </span>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium capitalize text-slate-600">
+            <span className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${statusStyle[item.status]}`}>
               {item.status}
             </span>
           </div>
@@ -95,27 +109,17 @@ export default function ItemDetail() {
 
           {item.description && <p className="mt-6 text-slate-600">{item.description}</p>}
 
-          {!isLost && item.verificationQuestion && (
-            <div className="mt-6 flex items-start gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" />
-              <p>The finder will ask a secret question to confirm you are the owner. This keeps the item safe.</p>
-            </div>
-          )}
-
-          <div className="mt-8 flex gap-3">
-            {isOwner ? (
+          {isOwner && (
+            <div className="mt-8">
               <button onClick={remove} className="flex items-center gap-2 rounded-xl border border-red-200 px-5 py-3 font-medium text-red-600 hover:bg-red-50">
                 <Trash2 className="h-4 w-4" /> Delete report
               </button>
-            ) : (
-              <button disabled className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white opacity-60">
-                {isLost ? "I found this" : "This is mine"} (coming soon)
-              </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
 
+      <ClaimPanel item={item} isOwner={isOwner} onChange={load} />
       {isOwner && <MatchList itemId={item._id} />}
     </div>
   );

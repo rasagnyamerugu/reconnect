@@ -4,7 +4,8 @@ const claimSchema = new mongoose.Schema(
   {
     item: { type: mongoose.Schema.Types.ObjectId, ref: "Item", required: true },
     claimant: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    answer: { type: String, required: true },
+    answer: { type: String, required: true, trim: true },
+    answerMatches: { type: Boolean, default: false },
     status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   },
   { timestamps: true }

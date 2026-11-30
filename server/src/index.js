@@ -9,6 +9,7 @@ import { initSocket } from "./socket.js";
 import authRoutes from "./routes/authRoutes.js";
 import itemRoutes from "./routes/itemRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
+import claimRoutes from "./routes/claimRoutes.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -19,6 +20,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/items", itemRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/claims", claimRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", message: "ReConnect API is running" });
