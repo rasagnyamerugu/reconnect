@@ -12,6 +12,9 @@ export const protect = async (req, res, next) => {
     const decoded = jwt.verify(header.split(" ")[1], process.env.JWT_SECRET);
     req.user = await User.findById(decoded.id);
     if (!req.user) return res.status(401).json({ message: "User no longer exists" });
+    if (req.user.isBlocked) {
+      return res.status(403).json({ message: "Your account has been blocked. Contact the admin." });
+    }
     next();
   } catch {
     res.status(401).json({ message: "Invalid or expired token" });

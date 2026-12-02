@@ -1,7 +1,9 @@
 import { Routes, Route, Link } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import Toast from "./components/Toast";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -9,7 +11,7 @@ import Items from "./pages/Items";
 import ItemDetail from "./pages/ItemDetail";
 import ReportItem from "./pages/ReportItem";
 import MyItems from "./pages/MyItems";
-import Toast from "./components/Toast";
+import Admin from "./pages/Admin";
 
 function NotFound() {
   return (
@@ -25,7 +27,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-         <Toast />
+      <Toast />
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
@@ -35,6 +37,7 @@ export default function App() {
           <Route path="/items/:id" element={<ProtectedRoute><ItemDetail /></ProtectedRoute>} />
           <Route path="/my-items" element={<ProtectedRoute><MyItems /></ProtectedRoute>} />
           <Route path="/report/:type" element={<ProtectedRoute><ReportItem /></ProtectedRoute>} />
+          <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

@@ -3,9 +3,11 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin, Calendar, Package, Trash2, User } from "lucide-react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
+import { useNotifications } from "../context/NotificationContext";
 import { fmtDate } from "../constants";
 import MatchList from "../components/MatchList";
 import ClaimPanel from "../components/ClaimPanel";
+import ChatPanel from "../components/ChatPanel";
 
 const statusStyle = {
   open: "bg-slate-100 text-slate-600",
@@ -17,6 +19,7 @@ const statusStyle = {
 export default function ItemDetail() {
   const { id } = useParams();
   const { user } = useAuth();
+  const { notifications } = useNotifications();
   const navigate = useNavigate();
   const [item, setItem] = useState(null);
   const [error, setError] = useState("");
@@ -37,6 +40,11 @@ export default function ItemDetail() {
     load();
   }, [load]);
 
+  const notificationCount = notifications.length;
+  useEffect(() => {
+    if (notificationCount > 0) load();
+  }, [notificationCount, load]);
+
   const remove = async () => {
     if (!window.confirm("Delete this report?")) return;
     try {
@@ -52,6 +60,7 @@ export default function ItemDetail() {
 
   const isLost = item.type === "lost";
   const isOwner = String(item.reportedBy?._id) === String(user?.id);
+  const chatOpen = !isLost && ["claimed", "returned"].includes(item.status);
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-12">
@@ -119,7 +128,13 @@ export default function ItemDetail() {
         </div>
       </div>
 
-      <ClaimPanel item={item} isOwner={isOwner} onChange={load} />
+      <ClaimPanel
+        key={`${item.status}-${notificationCount}`}
+        item={item}
+        isOwner={isOwner}
+        onChange={load}
+      />
+      {chatOpen && <ChatPanel key={item._id} item={item} />}
       {isOwner && <MatchList itemId={item._id} />}
     </div>
   );

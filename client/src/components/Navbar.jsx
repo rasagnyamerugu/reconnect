@@ -31,6 +31,7 @@ export default function Navbar() {
             <div className="hidden items-center md:flex">
               <NavLink to="/items" className={linkCls}>Browse</NavLink>
               <NavLink to="/my-items" className={linkCls}>My reports</NavLink>
+                            {user.role === "admin" && <NavLink to="/admin" className={linkCls}>Admin</NavLink>}
             </div>
           )}
         </div>

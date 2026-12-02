@@ -38,7 +38,9 @@ export const login = async (req, res) => {
     if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
-
+          if (user.isBlocked) {
+      return res.status(403).json({ message: "Your account has been blocked. Contact the admin." });
+    }
     res.json({
       token: makeToken(user._id),
       user: { id: user._id, name: user.name, email: user.email, role: user.role },

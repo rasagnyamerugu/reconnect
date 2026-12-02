@@ -14,6 +14,7 @@ export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState([]);
   const [unread, setUnread] = useState(0);
   const [toast, setToast] = useState(null);
+  const [socket, setSocket] = useState(null);
   const timer = useRef(null);
 
   useEffect(() => {
@@ -31,11 +32,12 @@ export function NotificationProvider({ children }) {
       })
       .catch(() => {});
 
-    const socket = io(SOCKET_URL, {
+    const s = io(SOCKET_URL, {
       auth: { token: localStorage.getItem("token") },
     });
+    setSocket(s);
 
-    socket.on("notification", (n) => {
+    s.on("notification", (n) => {
       setNotifications((prev) => [n, ...prev]);
       setUnread((count) => count + 1);
       setToast(n);
@@ -45,7 +47,8 @@ export function NotificationProvider({ children }) {
 
     return () => {
       clearTimeout(timer.current);
-      socket.disconnect();
+      s.disconnect();
+      setSocket(null);
     };
   }, [user?.id]);
 
@@ -75,7 +78,7 @@ export function NotificationProvider({ children }) {
 
   return (
     <NotificationContext.Provider
-      value={{ notifications, unread, toast, markRead, markAllRead, dismissToast }}
+      value={{ notifications, unread, toast, socket, markRead, markAllRead, dismissToast }}
     >
       {children}
     </NotificationContext.Provider>

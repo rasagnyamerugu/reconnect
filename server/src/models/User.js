@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ["user", "admin"], default: "user" },
     community: { type: String, default: "General" },
     trustScore: { type: Number, default: 0 },
+        isBlocked: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

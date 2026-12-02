@@ -10,6 +10,8 @@ import authRoutes from "./routes/authRoutes.js";
 import itemRoutes from "./routes/itemRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import claimRoutes from "./routes/claimRoutes.js";
+import chatRoutes from "./routes/chatRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js"; 
 
 const app = express();
 const server = http.createServer(app);
@@ -21,6 +23,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/items", itemRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/claims", claimRoutes);
+app.use("/api/chat", chatRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", message: "ReConnect API is running" });
