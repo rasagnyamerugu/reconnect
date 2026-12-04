@@ -12,8 +12,22 @@ import notificationRoutes from "./routes/notificationRoutes.js";
 import claimRoutes from "./routes/claimRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js"; 
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 
 const app = express();
+app.set("trust proxy", 1);
+app.use(helmet());
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many attempts. Please try again in 15 minutes." },
+});
+app.use("/api/auth/login", authLimiter);
+app.use("/api/auth/register", authLimiter);
 const server = http.createServer(app);
 initSocket(server);
 
